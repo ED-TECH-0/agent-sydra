@@ -1,0 +1,65 @@
+[workspace]
+resolver = "3"
+members = [
+    "sydra-core",
+    "sydra-tools",
+    "sydra-sandbox",
+    "sydra-models",
+    "sydra-memory",
+    "sydra-skills",
+    "sydra-agents",
+    "sydra-server",
+    "sydra-i18n",
+    "sydra-ui",
+    "sydra-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+anyhow = "1"
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+futures = "0.3"
+reqwest = { version = "0.13", features = ["json", "rustls", "stream"] }
+url = "2"
+rusqlite = { version = "0.33", features = ["bundled", "chrono"] }
+fluent = "0.17"
+fluent-bundle = "0.16"
+fluent-langneg = "0.14"
+toml = "0.8"
+walkdir = "2"
+slint = { version = "1.19", features = ["backend-winit", "accessibility", "renderer-skia"] }
+slint-build = "1.19"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
+criterion = "0.8"
+proptest = "1.12"
+insta = { version = "1.40", features = ["json"] }
+schemars = "1.2"
+portable-pty = "0.9"
+ignore = "0.4"
+grep-searcher = "0.1"
+similar = "3.2"
+tree-sitter = "0.27"
+tree-sitter-rust = "0.24"
+tree-sitter-typescript = "0.23"
+tree-sitter-python = "0.25"
+tree-sitter-javascript = "0.25"
+tree-sitter-go = "0.25"
+tree-sitter-c = "0.24"
+tree-sitter-cpp = "0.23"
+regex = "1.10"
+glob = "0.3"
+lsp-types = "0.97"
+lsp-server = "0.10"
+tokio-util = "0.7"

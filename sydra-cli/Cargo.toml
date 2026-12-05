@@ -1,0 +1,27 @@
+[package]
+name = "sydra-cli"
+version = { workspace = true }
+edition = { workspace = true }
+
+[[bin]]
+name = "sydra"
+path = "src/main.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = "1.0"
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+clap = { workspace = true }
+sydra-core = { path = "../sydra-core" }
+sydra-tools = { path = "../sydra-tools" }
+sydra-sandbox = { path = "../sydra-sandbox" }
+sydra-models = { path = "../sydra-models" }
+sydra-memory = { path = "../sydra-memory" }
+sydra-skills = { path = "../sydra-skills" }
+sydra-agents = { path = "../sydra-agents" }
+sydra-server = { path = "../sydra-server" }
+sydra-i18n = { path = "../sydra-i18n" }

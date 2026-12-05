@@ -1,0 +1,108 @@
+// Sydra UI — Spatial glassmorphism interface
+
+import { VerticalBox, HorizontalBox, Button, Text, ListView, LineEdit, Rectangle } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "Sydra";
+    width: 1200px;
+    height: 800px;
+
+    background: #1a1a2e;
+
+    VerticalBox {
+        width: parent.width;
+        height: parent.height;
+
+        // Header bar
+        HorizontalBox {
+            height: 60px;
+            spacing: 20px;
+
+            Text {
+                text: "Sydra";
+                color: #ffffff;
+                font-size: 24px;
+                font-weight: bold;
+            }
+
+            Text {
+                text: "Local-first AI Agent Workspace";
+                color: #888888;
+                font-size: 14px;
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: #333333;
+        }
+
+        // Main content
+        HorizontalBox {
+            width: parent.width;
+            height: parent.height - 60px;
+
+            // Left sidebar — Sessions
+            VerticalBox {
+                width: 300px;
+                spacing: 10px;
+
+                Text {
+                    text: "Sessions";
+                    color: #ffffff;
+                    font-size: 18px;
+                    font-weight: bold;
+                }
+
+                ListView<SharedString> {
+                    width: parent.width;
+                    height: parent.height;
+                    model: sessions_model;
+                    spacing: 5px;
+
+                    row-height: 50px;
+                }
+            }
+
+            // Right panel — Chat/Editor
+            VerticalBox {
+                width: parent.width;
+                height: parent.height;
+                spacing: 10px;
+
+                Text {
+                    text: "Chat";
+                    color: #ffffff;
+                    font-size: 18px;
+                    font-weight: bold;
+                }
+
+                // Chat area placeholder
+                Rectangle {
+                    width: parent.width;
+                    height: parent.height - 100px;
+                    background: #16213e;
+                }
+
+                // Input bar
+                HorizontalBox {
+                    height: 60px;
+                    spacing: 10px;
+
+                    LineEdit {
+                        width: parent.width - 120px;
+                        placeholder-text: "Type your message...";
+                    }
+
+                    Button {
+                        width: 100px;
+                        text: "Send";
+                        clicked => {
+                            // Handle send
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,36 @@
+[package]
+name = "sydra-tools"
+version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+
+[dependencies]
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = "1.0"
+schemars = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+portable-pty = { workspace = true }
+ignore = { workspace = true }
+grep-searcher = { workspace = true }
+similar = { workspace = true }
+sydra-agents = { path = "../sydra-agents" }
+tree-sitter = { workspace = true }
+tree-sitter-rust = { workspace = true }
+tree-sitter-typescript = { workspace = true }
+tree-sitter-python = { workspace = true }
+tree-sitter-javascript = { workspace = true }
+tree-sitter-go = { workspace = true }
+tree-sitter-c = { workspace = true }
+tree-sitter-cpp = { workspace = true }
+regex = { workspace = true }
+glob = { workspace = true }
+reqwest = { workspace = true }
+lsp-types = { workspace = true }
+lsp-server = { workspace = true }
+tokio-util = { workspace = true }
+
+[dev-dependencies]
+proptest = { workspace = true }
