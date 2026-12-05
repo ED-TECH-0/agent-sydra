@@ -1,105 +1,143 @@
 // Sydra UI — Spatial glassmorphism interface
 
-import { VerticalBox, HorizontalBox, Button, Text, ListView, LineEdit, Rectangle } from "std-widgets.slint";
+import { VerticalBox, HorizontalBox, Button, ListView, LineEdit } from "std-widgets.slint";
 
 export component AppWindow inherits Window {
     title: "Sydra";
     width: 1200px;
     height: 800px;
+    background: #0f1020;
 
-    background: #1a1a2e;
+    in-out property <[string]> sessions_model;
+    in-out property <[string]> messages_model;
+    in-out property <string> input_text: "";
+    in-out property <string> status_text: "Ready";
+    callback send(string);
 
     VerticalBox {
-        width: parent.width;
-        height: parent.height;
+        padding: 0px;
 
         // Header bar
-        HorizontalBox {
-            height: 60px;
-            spacing: 20px;
-
-            Text {
-                text: "Sydra";
-                color: #ffffff;
-                font-size: 24px;
-                font-weight: bold;
-            }
-
-            Text {
-                text: "Local-first AI Agent Workspace";
-                color: #888888;
-                font-size: 14px;
-            }
-        }
-
         Rectangle {
-            height: 1px;
-            background: #333333;
+            height: 64px;
+            background: #16172b;
+
+            HorizontalBox {
+                padding-left: 24px;
+                padding-right: 24px;
+                spacing: 16px;
+                alignment: start;
+
+                Text {
+                    text: "Sydra";
+                    color: #ffffff;
+                    font-size: 22px;
+                    font-weight: 700;
+                    vertical-alignment: center;
+                }
+
+                Text {
+                    text: "Local-first AI Agent Workspace";
+                    color: #8a8aa3;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                }
+
+                Rectangle { horizontal-stretch: 1; }
+
+                Text {
+                    text: root.status_text;
+                    color: #6fcf97;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+            }
         }
+
+        Rectangle { height: 1px; background: #2a2b45; }
 
         // Main content
         HorizontalBox {
-            width: parent.width;
-            height: parent.height - 60px;
 
             // Left sidebar — Sessions
-            VerticalBox {
-                width: 300px;
-                spacing: 10px;
+            Rectangle {
+                width: 280px;
+                background: #121326;
 
-                Text {
-                    text: "Sessions";
-                    color: #ffffff;
-                    font-size: 18px;
-                    font-weight: bold;
-                }
+                VerticalBox {
+                    padding: 16px;
+                    spacing: 12px;
 
-                ListView<SharedString> {
-                    width: parent.width;
-                    height: parent.height;
-                    model: sessions_model;
-                    spacing: 5px;
+                    Text {
+                        text: "Sessions";
+                        color: #ffffff;
+                        font-size: 16px;
+                        font-weight: 700;
+                    }
 
-                    row-height: 50px;
+                    ListView {
+                        for session in root.sessions_model : Rectangle {
+                            height: 44px;
+                            border-radius: 8px;
+                            background: #1d1e38;
+
+                            Text {
+                                text: session;
+                                color: #d6d6e7;
+                                font-size: 13px;
+                                x: 12px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
                 }
             }
 
-            // Right panel — Chat/Editor
+            Rectangle { width: 1px; background: #2a2b45; }
+
+            // Right panel — Chat
             VerticalBox {
-                width: parent.width;
-                height: parent.height;
-                spacing: 10px;
+                padding: 16px;
+                spacing: 12px;
 
                 Text {
                     text: "Chat";
                     color: #ffffff;
-                    font-size: 18px;
-                    font-weight: bold;
+                    font-size: 16px;
+                    font-weight: 700;
                 }
 
-                // Chat area placeholder
                 Rectangle {
-                    width: parent.width;
-                    height: parent.height - 100px;
-                    background: #16213e;
+                    border-radius: 12px;
+                    background: #16172b;
+                    vertical-stretch: 1;
+
+                    ListView {
+                        for message in root.messages_model : Text {
+                            text: message;
+                            color: #d6d6e7;
+                            font-size: 14px;
+                            wrap: word-wrap;
+                        }
+                    }
                 }
 
                 // Input bar
                 HorizontalBox {
-                    height: 60px;
+                    height: 52px;
                     spacing: 10px;
 
                     LineEdit {
-                        width: parent.width - 120px;
+                        text: root.input_text;
                         placeholder-text: "Type your message...";
+                        edited(text) => { root.input_text = text; }
+                        accepted(text) => { root.send(text); }
                     }
 
                     Button {
-                        width: 100px;
+                        width: 96px;
                         text: "Send";
-                        clicked => {
-                            // Handle send
-                        }
+                        clicked => { root.send(root.input_text); }
                     }
                 }
             }

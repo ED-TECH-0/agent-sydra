@@ -38,7 +38,7 @@ fluent-bundle = "0.16"
 fluent-langneg = "0.14"
 toml = "0.8"
 walkdir = "2"
-slint = { version = "1.19", features = ["backend-winit", "accessibility", "renderer-skia"] }
+slint = { version = "1.19", features = ["backend-winit", "accessibility", "renderer-software", "compat-1-2"] }
 slint-build = "1.19"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 clap = { version = "4", features = ["derive"] }
