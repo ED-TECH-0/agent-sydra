@@ -1,0 +1,359 @@
+// Sydra UI — Spatial glassmorphism desktop
+
+import { Window, DragArea } from "std-widgets.slint";
+
+export component App inherits Window {
+    width: 1400px;
+    height: 900px;
+    title: "Sydra";
+    background: #0F1014;
+    blur-behind: true;
+
+    // Titlebar
+    titlebar := Rectangle {
+        height: 40px;
+        background: #101014;
+        border-bottom: 1px solid #343436;
+
+        HorizontalLayout {
+            padding: 8px 16px;
+            spacing: 16px;
+
+            // App name
+            Text { text: "Sydra"; color: #EAEAEA; font-size: 16px; font-weight: 600; }
+
+            // Mode selector
+            mode_selector := ComboBox {
+                model: [ "Code", "Self-Evolve", "Instinct" ];
+                current-index: 0;
+                width: 140px;
+            }
+
+            // Spacer
+            Rectangle { background: transparent; }
+
+            // Command palette button
+            Button {
+                text: "≡";
+                clicked => { root.palette_open = true; }
+                style: flat;
+            }
+
+            // Layout save/load
+            Button { text: "⛶"; clicked => { root.save_layout(); } style: flat; }
+            Button { text: "⟳"; clicked => { root.load_layout(); } style: flat; }
+
+            // Kill switch (always visible, red when instinct active)
+            kill_switch := TouchArea {
+                width: 32px; height: 32px;
+                Rectangle {
+                    background: root.instinct_active ? #E05252 : #343436;
+                    border-radius: 16px;
+                    Text { text: "🛑"; color: white; font-size: 14px; }
+                }
+                clicked => { root.kill_switch_pressed(); }
+            }
+        }
+    }
+
+    // Main canvas with floating panels
+    canvas := Rectangle {
+        x: 0; y: 40px;
+        width: parent.width; height: parent.height - 40px;
+        background: transparent;
+
+        // Panel 1: Chat (draggable)
+        panel_chat := DragArea {
+            x: 50px; y: 50px;
+            width: 420px; height: 500px;
+            background: #1B1C1FCC;
+            border-width: 1px; border-color: #34343680; border-radius: 8px;
+
+            // Title bar
+            Rectangle {
+                width: parent.width; height: 36px;
+                background: transparent;
+                HorizontalLayout { padding: 8px 12px; spacing: 8px;
+                    Text { text: "💬 Chat"; color: #EAEAEA; font-size: 14px; font-weight: 600; }
+                    Rectangle { background: transparent; }
+                    // Minimize button
+                    TouchArea {
+                        width: 24px; height: 24px;
+                        Rectangle { background: transparent; border-radius: 4px;
+                            Text { text: "−"; color: #9A9A9A; font-size: 12px; }
+                        }
+                        clicked => { root.minimize_panel("chat"); }
+                    }
+                }
+            }
+
+            // Chat content
+            VerticalLayout {
+                y: 36px; width: parent.width; height: parent.height - 36px;
+                padding: 16px; spacing: 12px;
+
+                // Messages
+                messages := ListView {
+                    height: parent.height - 100px;
+                    model: root.chat_messages;
+                    delegate: VerticalLayout { padding: 8px; spacing: 4px;
+                        Rectangle { width: parent.width; height: 1px; background: #343436; }
+                        HorizontalLayout { spacing: 8px;
+                            Text { text: icon; color: #2D81FF; font-size: 16px; }
+                            VerticalLayout { spacing: 2px;
+                                Text { text: sender; color: #9A9A9A; font-size: 11px; }
+                                Text { text: text; color: #EAEAEA; font-size: 13px; wrap: true; }
+                            }
+                        }
+                    }
+                }
+
+                // Input
+                HorizontalLayout { spacing: 8px;
+                    TextInput {
+                        text: root.prompt_text;
+                        placeholder-text: root.i18n.t("chat.placeholder", "Type your task...");
+                        width: parent.width - 80px;
+                        background: #222326;
+                        border-width: 1px; border-color: #6C6C6C; border-radius: 4px;
+                        padding: 8px; font-size: 13px; color: #EAEAEA;
+                    }
+                    Button {
+                        text: "Send";
+                        background: #2D81FF;
+                        color: white;
+                        border-radius: 4px;
+                        padding: 8px 16px;
+                        clicked => { root.submit_prompt(); }
+                    }
+                }
+            }
+        }
+
+        // Panel 2: Editor (draggable)
+        panel_editor := DragArea {
+            x: 520px; y: 50px;
+            width: 560px; height: 500px;
+            background: #1B1C1FCC;
+            border-width: 1px; border-color: #34343680; border-radius: 8px;
+
+            Rectangle {
+                width: parent.width; height: 36px;
+                background: transparent;
+                HorizontalLayout { padding: 8px 12px; spacing: 8px;
+                    Text { text: "📝 Editor: src/main.rs"; color: #EAEAEA; font-size: 14px; font-weight: 600; }
+                    Rectangle { background: transparent; }
+                    TouchArea {
+                        width: 24px; height: 24px;
+                        Rectangle { background: transparent; border-radius: 4px;
+                            Text { text: "−"; color: #9A9A9A; font-size: 12px; }
+                        }
+                        clicked => { root.minimize_panel("editor"); }
+                    }
+                }
+            }
+
+            // Editor area (placeholder - real editor in Milestone 5)
+            Rectangle {
+                y: 36px; width: parent.width; height: parent.height - 36px;
+                background: #0F1014;
+                border-top: 1px solid #343436;
+                padding: 16px;
+                Text {
+                    text: "fn main() {\n    sydra::run()\n}\n\n// LSP: ▢ 1 warning  ◆ 2 errors";
+                    color: #EAEAEA;
+                    font-family: "JetBrains Mono";
+                    font-size: 13px;
+                    wrap: true;
+                }
+            }
+        }
+
+        // Panel 3: Timeline (draggable)
+        panel_timeline := DragArea {
+            x: 1120px; y: 50px;
+            width: 300px; height: 500px;
+            background: #1B1C1FCC;
+            border-width: 1px; border-color: #34343680; border-radius: 8px;
+
+            Rectangle {
+                width: parent.width; height: 36px;
+                background: transparent;
+                HorizontalLayout { padding: 8px 12px; spacing: 8px;
+                    Text { text: "⚡ Timeline"; color: #EAEAEA; font-size: 14px; font-weight: 600; }
+                    Rectangle { background: transparent; }
+                    TouchArea {
+                        width: 24px; height: 24px;
+                        Rectangle { background: transparent; border-radius: 4px;
+                            Text { text: "−"; color: #9A9A9A; font-size: 12px; }
+                        }
+                        clicked => { root.minimize_panel("timeline"); }
+                    }
+                }
+            }
+
+            VerticalLayout {
+                y: 36px; width: parent.width; height: parent.height - 36px;
+                padding: 16px; spacing: 8px;
+
+                ListView {
+                    model: root.timeline_entries;
+                    delegate: VerticalLayout { spacing: 4px;
+                        HorizontalLayout { spacing: 8px;
+                            Rectangle { width: 8px; height: 8px; background: status_color; border-radius: 4px; }
+                            VerticalLayout { spacing: 2px;
+                                Text { text: time; color: #9A9A9A; font-size: 11px; }
+                                Text { text: text; color: #EAEAEA; font-size: 12px; wrap: true; }
+                            }
+                        }
+                        // Undo button for instinct mode
+                        TouchArea { width: parent.width; height: 24px;
+                            visible: root.instinct_active && has_undo;
+                            Rectangle { background: #2D81FF; border-radius: 4px; opacity: 0.8;
+                                HorizontalLayout { padding: 4px 8px;
+                                    Text { text: "↩︎"; color: white; font-size: 11px; }
+                                    Text { text: "Undo to here"; color: white; font-size: 11px; }
+                                }
+                            }
+                            clicked => { root.undo_to(index); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Panel 4: Terminal (draggable, bottom)
+        panel_terminal := DragArea {
+            x: 50px; y: 580px;
+            width: 830px; height: 280px;
+            background: #1B1C1FCC;
+            border-width: 1px; border-color: #34343680; border-radius: 8px;
+
+            Rectangle {
+                width: parent.width; height: 36px;
+                background: transparent;
+                HorizontalLayout { padding: 8px 12px; spacing: 8px;
+                    Text { text: "🐚 Terminal"; color: #EAEAEA; font-size: 14px; font-weight: 600; }
+                    Rectangle { background: transparent; }
+                    TouchArea {
+                        width: 24px; height: 24px;
+                        Rectangle { background: transparent; border-radius: 4px;
+                            Text { text: "−"; color: #9A9A9A; font-size: 12px; }
+                        }
+                        clicked => { root.minimize_panel("terminal"); }
+                    }
+                }
+            }
+
+            Rectangle {
+                y: 36px; width: parent.width; height: parent.height - 36px;
+                background: #0F1014;
+                border-top: 1px solid #343436;
+                padding: 12px;
+                Text {
+                    text: "$ cargo build\n   Compiling sydra v0.1.0\n   Finished in 2.3s\n$ ";
+                    color: #EAEAEA;
+                    font-family: "JetBrains Mono";
+                    font-size: 12px;
+                    wrap: true;
+                }
+            }
+        }
+
+        // Dock (minimized panels)
+        dock := Rectangle {
+            y: parent.height - 48px; width: parent.width; height: 48px;
+            background: #101014;
+            border-top: 1px solid #343436;
+            HorizontalLayout { padding: 8px 16px; spacing: 8px; alignment: center;
+                // Minimized panel buttons
+                ForEach(root.docked_panels) : panel => TouchArea {
+                    width: 80px; height: 32px;
+                    Rectangle { background: #1B1C1FCC; border-width: 1px; border-color: #343436; border-radius: 6px;
+                        HorizontalLayout { padding: 4px 8px; spacing: 4px;
+                            Text { text: panel.icon; font-size: 14px; }
+                            Text { text: panel.title; color: #EAEAEA; font-size: 11px; }
+                        }
+                    }
+                    clicked => { root.restore_panel(panel.kind); }
+                }
+            }
+        }
+    }
+
+    // Command palette overlay
+    palette_overlay := Rectangle {
+        visible: root.palette_open;
+        width: parent.width; height: parent.height;
+        background: #00000080;
+        VerticalLayout { alignment: center; spacing: 16px;
+            Rectangle { width: 600px; height: 60px; background: #1B1C1FCC; border-radius: 8px; border-width: 1px; border-color: #343436;
+                TextInput {
+                    text: root.palette_query;
+                    placeholder-text: "Type a command...";
+                    width: parent.width - 32px;
+                    x: 16px; y: 16px;
+                    background: transparent; color: #EAEAEA; font-size: 16px;
+                }
+            }
+            ListView {
+                width: 600px; height: 300px;
+                model: root.palette_results;
+                delegate: TouchArea {
+                    width: parent.width; height: 40px;
+                    Rectangle { background: transparent; padding: 8px 16px;
+                        HorizontalLayout { spacing: 12px;
+                            Text { text: icon; font-size: 16px; }
+                            VerticalLayout { spacing: 2px;
+                                Text { text: title; color: #EAEAEA; font-size: 13px; font-weight: 600; }
+                                Text { text: description; color: #9A9A9A; font-size: 11px; }
+                            }
+                        }
+                    }
+                    clicked => { root.execute_palette(item); }
+                }
+            }
+        }
+    }
+}
+
+// Callback functions (implemented in Rust)
+callback submit_prompt();
+callback minimize_panel(string);
+callback restore_panel(int);
+callback kill_switch_pressed();
+callback save_layout();
+callback load_layout();
+callback execute_palette(object);
+callback palette_toggled(bool);
+callback mode_changed(string);
+callback instinct_activate(string);
+
+// Properties
+in property <bool> instinct_active: false;
+in property <bool> palette_open: false;
+in property <string> prompt_text: "";
+in property <string> palette_query: "";
+in property <[ChatMessage]> chat_messages: [];
+in property <[TimelineEntry]> timeline_entries: [];
+in property <[DockedPanel]> docked_panels: [];
+
+struct ChatMessage {
+    icon: string,
+    sender: string,
+    text: string,
+}
+
+struct TimelineEntry {
+    time: string,
+    text: string,
+    status_color: color,
+    has_undo: bool,
+    index: int,
+}
+
+struct DockedPanel {
+    kind: int,
+    title: string,
+    icon: string,
+}

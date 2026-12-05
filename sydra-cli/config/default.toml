@@ -1,0 +1,38 @@
+# Sydra default configuration
+
+[model]
+provider = "openai-compatible"
+model = "gpt-4"
+api_key = ""  # Set SYDRA_API_KEY env var or put here
+base_url = ""  # Optional: custom OpenAI-compatible endpoint
+thinking = "medium"
+
+[budget]
+tokens = 50000
+time_seconds = 3600
+disk_mb = 1024
+network_mb = 100
+
+[sandbox]
+allow_read = []
+allow_write = []
+allow_exec = ["cargo", "rustc", "git", "npm", "python3"]
+allow_net = ["localhost", "127.0.0.1"]
+
+[ui]
+theme = "system"  # "dark", "light", "system"
+language = "en-US"
+reduced_transparency = false
+reduced_motion = false
+
+[skills]
+auto_load = true
+external_dirs = []
+
+[curator]
+enabled = true
+interval_hours = 168  # 7 days
+min_idle_hours = 2
+stale_after_days = 14
+archive_after_days = 30
+consolidate = false
